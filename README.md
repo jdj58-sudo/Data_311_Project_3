@@ -5,9 +5,12 @@
 # 1. Background & Regional Context
 
 The North Coast of California—historically rooted in timber, early ecological innovation (such as the late 80s–90s Shatz Tree Farm in Maple Creek and Cal Poly Humboldt’s solar-hydrogen Marine Lab), and transit initiatives—faces an urgent intersection of wildfire risk and energy insecurity.
-• The Energy Transition: Interior and tribal communities face frequent grid shutoffs and wildfire threats. Developing localized microgrids allows these communities to transition from passive energy consumers to resilient prosumers (producing and managing their own power, where solar systems eventually pay for themselves).
-• The Biomass Dilemma: Current wood waste management often relies on facilities like the Humboldt Sawmill Company Cogeneration Power Plant. While burning mill and forest waste removes wildfire fuel, biomass combustion emits more $\(CO_{2}\)$ per unit of electricity than coal, introduces local air-quality health hazards, and operates on thin economic margins.
-• The Cascading Use Principle: Rather than burning raw timber or letting slash rot and release $\(CO_{2}\)$, forest products should follow a cascading lifecycle: high-value trunks go to timber/lumber, while non-merchantable waste (branches, thinning slash) is diverted to combined heat and power (CHP), biochar, or secondary products before final energy recovery.
+
+- The Energy Transition: Interior and tribal communities face frequent grid shutoffs and wildfire threats. Developing localized microgrids allows these communities to transition from passive energy consumers to resilient prosumers (producing and managing their own power, where solar systems eventually pay for themselves).
+
+- The Biomass Dilemma: Current wood waste management often relies on facilities like the Humboldt Sawmill Company Cogeneration Power Plant. While burning mill and forest waste removes wildfire fuel, biomass combustion emits more $\(CO_{2}\)$ per unit of electricity than coal, introduces local air-quality health hazards, and operates on thin economic margins.
+
+- The Cascading Use Principle: Rather than burning raw timber or letting slash rot and release $\(CO_{2}\)$, forest products should follow a cascading lifecycle: high-value trunks go to timber/lumber, while non-merchantable waste (branches, thinning slash) is diverted to combined heat and power (CHP), biochar, or secondary products before final energy recovery.
 
 # 2. Core Problem Statement
 
@@ -16,26 +19,29 @@ To safely thin forests for wildfire resilience and supply localized bio-energy o
 # 3. Data & Forestry Variables
 
 To train a model that predicts total tree weight and waste fraction, the dataset relies on ground-truth destructive sampling paired with physical tree metrics:
-• Biometric Inputs: Diameter at Breast Height (DBH), tree height, circumference, trunk deviation/taper, and tree species.
-• Moisture & Mass: Bone-dry weight and dehydration time (critical because wet wood severely degrades combustion and processing efficiency).
-• Stand Age Dynamics (Young vs. Old Growth):
-	• Research Question: How do structural differences between young-growth (dense, uniform, higher branch-to-trunk ratios) and old-growth trees (massive trunks, complex canopies, rot/hollows) skew the dataset?
-	• Goal: Establish clear classifications for young vs. old growth to isolate how stand age alters the trunk-to-waste ratio, preventing old-growth outliers from biasing estimates of harvestable thinning waste.
+
+- Biometric Inputs: Diameter at Breast Height (DBH), tree height, circumference, trunk deviation/taper, and tree species.
+
+- Moisture & Mass: Bone-dry weight and dehydration time (critical because wet wood severely degrades combustion and processing efficiency).
+
+- Stand Age Dynamics (Young vs. Old Growth):
+  - Research Question: How do structural differences between young-growth (dense, uniform, higher branch-to-trunk ratios) and old-growth trees (massive trunks, complex canopies, rot/hollows) skew the dataset?
+  - Goal: Establish clear classifications for young vs. old growth to isolate how stand age alters the trunk-to-waste ratio, preventing old-growth outliers from biasing estimates of harvestable thinning waste.
 
 # 4. Remote Sensing Integration (Optional)
 
 Field measurements cannot scale across rugged North Coast terrain. To bridge individual tree data to landscape-level supply:
-• Utilize a Canopy Height Model (CHM) trained on NAIP (National Agriculture Imagery Program) aerial imagery to extract tree heights and crown spreads remotely.
-• Map these remote sensing features back to the biometric weight model to estimate stand-level biomass across proposed microgrid zones.
+- Utilize a Canopy Height Model (CHM) trained on NAIP (National Agriculture Imagery Program) aerial imagery to extract tree heights and crown spreads remotely.
+- Map these remote sensing features back to the biometric weight model to estimate stand-level biomass across proposed microgrid zones.
 
 # 5. Modeling Strategy & Uncertainty Quantification (Goal)
 
 Predicting a single average weight per tree fails in operational supply chains because a forest stand is a distribution of individual trees, not a collection of "average" trees.
-• Capturing Prediction Bounds: Instead of relying solely on standard Mean Squared Error (MSE) for point predictions, implement Pinball Loss (Quantile Regression) to generate upper and lower confidence bounds (prediction intervals) for a tree's weight given its DBH and height.
-• Asymmetric Cost & Supply-Side WMAPE: Adapt Weighted Mean Absolute Percentage Error (WMAPE) from a traditional demand-forecasting metric into a supply-side penalty function:
-	• Overestimating biomass leads to excess transport/storage costs or unfulfilled energy targets.
-	• Underestimating biomass (the worse operational penalty) causes processing facilities or microgrid generators to sit idle due to feedstock shortages.
-	• The model will evaluate error both in absolute mass (lbs/tons off) and asymmetric percentage loss to protect facility uptime.
+- Capturing Prediction Bounds: Instead of relying solely on standard Mean Squared Error (MSE) for point predictions, implement Pinball Loss (Quantile Regression) to generate upper and lower confidence bounds (prediction intervals) for a tree's weight given its DBH and height.
+- Asymmetric Cost & Supply-Side WMAPE: Adapt Weighted Mean Absolute Percentage Error (WMAPE) from a traditional demand-forecasting metric into a supply-side penalty function:
+- Overestimating biomass leads to excess transport/storage costs or unfulfilled energy targets.
+- Underestimating biomass (the worse operational penalty) causes processing facilities or microgrid generators to sit idle due to feedstock shortages.
+- The model will evaluate error both in absolute mass (lbs/tons off) and asymmetric percentage loss to protect facility uptime.
 
 # DATA 322 presentation template
 
