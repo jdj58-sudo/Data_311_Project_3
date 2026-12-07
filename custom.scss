@@ -1,0 +1,57 @@
+/*-- scss:defaults --*/
+// Change these two colors to restyle the whole deck.
+$accent: #1b4f72;
+$highlight: #e07a1f;
+
+$link-color: $accent;
+$presentation-heading-color: $accent;
+$presentation-font-size-root: 34px;
+$presentation-h2-font-size: 1.45em;
+
+/*-- scss:rules --*/
+// Accent bar under every slide title
+.reveal h2 {
+  border-bottom: 3px solid $highlight;
+  padding-bottom: 0.15em;
+  margin-bottom: 0.6em;
+}
+
+// Title slide: keep each author's name on one line
+#title-slide .quarto-title-authors {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 1.5em;
+}
+#title-slide .quarto-title-author { width: auto; padding: 0; }
+#title-slide .quarto-title-author-name { white-space: nowrap; }
+#title-slide .subtitle { color: #555; }
+
+// Tables: shaded header, no wrapping in the first column
+.reveal table { font-size: 0.8em; margin-left: auto; margin-right: auto; }
+.reveal table thead th {
+  background: rgba($accent, 0.08);
+  border-bottom: 2px solid $accent;
+}
+.reveal table td:first-child { white-space: nowrap; }
+
+// Light box used on the Key results slide
+.reveal .box {
+  border-left: 5px solid $highlight;
+  background: #f6f8fa;
+  padding: 0.35em 0.7em;
+  margin-bottom: 0.4em;
+  font-size: 0.85em;
+}
+.reveal .box table { font-size: 0.95em; }
+.reveal .box p { margin: 0.15em 0; }
+.reveal .box-title {
+  font-weight: 700;
+  color: $accent;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-size: 0.85em;
+}
+
+// Placeholder text for students to replace
+.reveal .todo { color: #a04000; font-style: italic; }

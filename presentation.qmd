@@ -1,0 +1,208 @@
+---
+# HOW THIS TEMPLATE WORKS
+# - Results are NOT computed here. Each {{< embed >}} pulls the saved output of a
+#   labelled cell (#| label: ...) from a notebook in notebooks/.
+# - Run the notebooks first (python run_notebooks.py), then: quarto render presentation.qmd
+# - Orange italic text, written [like this]{.todo}, is placeholder wording: replace it.
+title: "Predicting y from x1, x2, and x3"
+subtitle: "DATA 322 · Team project presentation"
+author:
+  - Team Member 1
+  - Team Member 2
+  - Team Member 3
+  - Team Member 4
+date: today
+repo-url: "https://github.com/YOUR-TEAM/YOUR-REPO"   # <- replace with your team's repo
+format:
+  revealjs:
+    slide-level: 2
+    theme: [simple, custom.scss]   # colors and table styling live in custom.scss
+    slide-number: true
+    width: 1280
+    height: 720
+    embed-resources: true   # one self-contained .html file you can share or submit
+    html-math-method: katex # MathJax breaks in self-contained files ("Math Processing Error")
+    # To get a PDF: open the .html in Chrome, press E, then Print -> Save as PDF.
+# pptx is NOT recommended: Quarto 1.10 drops tables and figures embedded from
+# notebooks when rendering to PowerPoint (text embeds survive, tables/plots don't).
+---
+
+
+## Problem statement
+
+**Goal:** predict the response **y** from three predictors:
+
+- **x1** (numeric): [what it measures, units]{.todo}
+- **x2** (numeric): [what it measures, units]{.todo}
+- **x3** (categorical: A, B, C): [what the categories mean]{.todo}
+
+[One sentence on why predicting y matters and who would use the predictions.]{.todo}
+
+::: {.notes}
+State the problem as "predict y from x1, x2 and x3". Keep it to one idea.
+:::
+
+## Performance metric: MAE
+
+$$
+\text{MAE} = \frac{1}{n}\sum_{i=1}^{n} \lvert y_i - \hat{y}_i \rvert
+$$
+
+**Why we chose MAE**
+
+- Same units as y, so it is easy to explain: "on average we are off by about ___"
+- Less sensitive to a few large errors than RMSE, which matters with only 20 rows
+- [Alternatives we considered (RMSE, R²) and why we did not choose them]{.todo}
+
+## Dataset
+
+{{< embed notebooks/01_data_and_split.ipynb#ranges-table >}}
+
+{{< embed notebooks/01_data_and_split.ipynb#data-plot >}}
+
+::: {.notes}
+Full descriptives (summary stats, correlations, scatter matrix) are in
+notebooks/01_data_and_split.ipynb.
+:::
+
+## Splitting the data
+
+{{< embed notebooks/01_data_and_split.ipynb#split-summary >}}
+
+- Split made **once**, saved, and shared by all four team members
+- Stratified on x3, so every category appears in every set
+- Each member tuned their models with leave-one-out CV on the **training** set only
+
+## Team Member 1: linear regression
+
+:::: {.columns}
+::: {.column width="52%"}
+- [Starting point and why]{.todo}
+- [How candidates were generated, e.g. adding predictors one at a time]{.todo}
+- [How the best candidate was chosen]{.todo}
+
+Notebook: [02_member1_linear.ipynb]({{< meta repo-url >}}/blob/main/notebooks/02_member1_linear.ipynb)
+:::
+::: {.column width="48%"}
+{{< embed notebooks/02_member1_linear.ipynb#candidates >}}
+
+{{< embed notebooks/02_member1_linear.ipynb#final-choice >}}
+:::
+::::
+
+## Team Member 2: linear regression
+
+:::: {.columns}
+::: {.column width="52%"}
+- [Starting point and why]{.todo}
+- [How candidates were generated, e.g. interaction and quadratic terms]{.todo}
+- [How the best candidate was chosen]{.todo}
+
+Notebook: [03_member2_linear.ipynb]({{< meta repo-url >}}/blob/main/notebooks/03_member2_linear.ipynb)
+:::
+::: {.column width="48%"}
+{{< embed notebooks/03_member2_linear.ipynb#candidates >}}
+
+{{< embed notebooks/03_member2_linear.ipynb#final-choice >}}
+:::
+::::
+
+## Team Member 3: k-nearest neighbors
+
+:::: {.columns}
+::: {.column width="52%"}
+- [Which predictors and why, e.g. x1 and x2 only]{.todo}
+- [Preprocessing, e.g. standardized predictors]{.todo}
+- [Tuning, e.g. k from 1 to 7]{.todo}
+
+Notebook: [04_member3_knn.ipynb]({{< meta repo-url >}}/blob/main/notebooks/04_member3_knn.ipynb)
+:::
+::: {.column width="48%"}
+{{< embed notebooks/04_member3_knn.ipynb#candidates >}}
+
+{{< embed notebooks/04_member3_knn.ipynb#final-choice >}}
+:::
+::::
+
+## Team Member 4: k-nearest neighbors
+
+:::: {.columns}
+::: {.column width="52%"}
+- [Which predictors and why, e.g. all three, x3 one-hot encoded]{.todo}
+- [Preprocessing, e.g. standardized numeric predictors]{.todo}
+- [Tuning, e.g. k and uniform vs. distance weights]{.todo}
+
+Notebook: [05_member4_knn.ipynb]({{< meta repo-url >}}/blob/main/notebooks/05_member4_knn.ipynb)
+:::
+::: {.column width="48%"}
+{{< embed notebooks/05_member4_knn.ipynb#candidates >}}
+
+{{< embed notebooks/05_member4_knn.ipynb#final-choice >}}
+:::
+::::
+
+## Model comparison on the selection set
+
+:::: {.columns}
+::: {.column width="56%"}
+{{< embed notebooks/06_model_comparison.ipynb#selection-mae >}}
+:::
+::: {.column width="44%"}
+{{< embed notebooks/06_model_comparison.ipynb#selection-plot >}}
+:::
+::::
+
+Each member's final model, scored on the same 5 selection rows. Lowest MAE wins.
+
+## Our best model
+
+{{< embed notebooks/06_model_comparison.ipynb#best-model-details >}}
+
+- [One or two sentences interpreting the model, e.g. each extra unit of x1 adds about ___ to y]{.todo}
+- Full details, code, and diagnostics: [GitHub repository]({{< meta repo-url >}})
+
+## Choosing a prediction-interval method
+
+| Method | How it is built | Why we did / did not choose it |
+|---|---|---|
+| t-based | ŷ ± t · s · √(1 + 1/n) | [your reason]{.todo} |
+| Quantile | ŷ + 5th / 95th percentile of residuals | [your reason]{.todo} |
+| Conformal | ŷ ± conformal quantile of \|residuals\| | [your reason]{.todo} |
+| CQR | Quantile regression + conformal correction | [your reason]{.todo} |
+
+: {tbl-colwidths="[15,40,45]"}
+
+**Our choice:** [method]{.todo}, because [your team's reasoning]{.todo}
+
+::: {.notes}
+Supporting work for this slide is in notebooks/07_prediction_intervals.ipynb.
+Set the method you choose there so that the Key results slide uses it.
+:::
+
+## Key results
+
+::: {.box}
+[① Recommended model]{.box-title}
+
+{{< embed notebooks/08_final_results.ipynb#how-to-get-model >}}
+:::
+
+::: {.box}
+[② Performance on the assessment set]{.box-title}
+
+{{< embed notebooks/08_final_results.ipynb#assessment-mae >}}
+:::
+
+::: {.box}
+[③ Prediction intervals]{.box-title}
+
+{{< embed notebooks/08_final_results.ipynb#pi-how-to >}}
+
+{{< embed notebooks/08_final_results.ipynb#pi-example >}}
+:::
+
+## Discussion
+
+[In a few sentences, discuss what you learned: the main takeaway, the limitations of
+your analysis (for example, only 20 rows of data), and what you would do differently
+with more data or more time.]{.todo}
