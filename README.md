@@ -39,9 +39,9 @@ Field measurements cannot scale across rugged North Coast terrain. To bridge ind
 Predicting a single average weight per tree fails in operational supply chains because a forest stand is a distribution of individual trees, not a collection of "average" trees.
 - Capturing Prediction Bounds: Instead of relying solely on standard Mean Squared Error (MSE) for point predictions, implement Pinball Loss (Quantile Regression) to generate upper and lower confidence bounds (prediction intervals) for a tree's weight given its DBH and height.
 - Asymmetric Cost & Supply-Side WMAPE: Adapt Weighted Mean Absolute Percentage Error (WMAPE) from a traditional demand-forecasting metric into a supply-side penalty function:
-- Overestimating biomass leads to excess transport/storage costs or unfulfilled energy targets.
-- Underestimating biomass (the worse operational penalty) causes processing facilities or microgrid generators to sit idle due to feedstock shortages.
-- The model will evaluate error both in absolute mass (lbs/tons off) and asymmetric percentage loss to protect facility uptime.
+ - Overestimating biomass leads to excess transport/storage costs or unfulfilled energy targets.
+ - Underestimating biomass (the worse operational penalty) causes processing facilities or microgrid generators to sit idle due to feedstock shortages.
+ - The model will evaluate error both in absolute mass (lbs/tons off) and asymmetric percentage loss to protect facility uptime.
 
 # DATA 322 presentation template
 
