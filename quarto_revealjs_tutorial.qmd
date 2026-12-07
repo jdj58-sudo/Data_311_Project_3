@@ -1,0 +1,168 @@
+---
+title: "Quarto + revealjs in 10 slides"
+subtitle: "The syntax you need for the DATA 322 presentation"
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    embed-resources: true
+    html-math-method: katex
+---
+
+## 1 · The YAML header
+
+Every `.qmd` starts with a header between `---` lines:
+
+```yaml
+---
+title: "Predicting y from x1, x2, and x3"
+author:
+  - Ana
+  - Ben
+date: today
+format:
+  revealjs:
+    theme: simple          # also: default, serif, moon, dark, ...
+    slide-number: true
+    embed-resources: true  # one self-contained .html file
+---
+```
+
+The title slide is built automatically from `title`, `author`, and `date`.
+
+## 2 · Making slides
+
+```markdown
+## Problem statement        <- each "##" starts a new slide
+
+Some text, **bold**, *italic*, and a [link](https://quarto.org).
+
+- bullet one
+- bullet two
+    - indented bullet
+```
+
+`#` (one hash) makes a section-title slide; `##` makes a normal slide.
+
+## 3 · Two columns
+
+```markdown
+:::: {.columns}
+::: {.column width="40%"}
+Left side: text or a table
+:::
+::: {.column width="60%"}
+Right side: a plot
+:::
+::::
+```
+
+Outer fence has **4** colons, inner fences **3**. Widths should add to 100%.
+
+## 4 · Fitting more on a slide {.smaller}
+
+Add a class after the slide title:
+
+```markdown
+## A busy slide {.smaller}        <- smaller font
+## A long slide {.scrollable}     <- scroll bar if it overflows
+```
+
+This slide uses `{.smaller}`.
+
+## 5 · Embedding notebook results
+
+In the **notebook**, give the cell a label in its first line:
+
+```python
+#| label: ranges-table
+display(Markdown(summary.to_markdown(index=False)))
+```
+
+In the **slides**, pull in that cell's saved output (the code is not shown):
+
+```markdown
+{{{< embed notebooks/01_data_and_split.ipynb#ranges-table >}}}
+```
+
+Run the notebook and **save it** first: the slides show whatever output is stored in the `.ipynb`.
+
+## 6 · Making notebook output look good {.smaller}
+
+| Output in the notebook | On the slide |
+|---|---|
+| `display(Markdown(df.to_markdown(index=False)))` | a clean, styled table |
+| `display(Markdown("**MAE = 1.24**"))` | formatted text |
+| a matplotlib figure + `plt.show()` | the image |
+| a bare `df` or `print(...)` | raw text: avoid |
+
+Round numbers before displaying (e.g. `.map("{:.2f}".format)`).
+
+## 7 · Math
+
+Inline: `$\hat{y} = b_0 + b_1 x_1$` gives $\hat{y} = b_0 + b_1 x_1$
+
+Display:
+
+```markdown
+$$
+\text{MAE} = \frac{1}{n}\sum_{i=1}^{n} \lvert y_i - \hat{y}_i \rvert
+$$
+```
+
+$$
+\text{MAE} = \frac{1}{n}\sum_{i=1}^{n} \lvert y_i - \hat{y}_i \rvert
+$$
+
+## 8 · Speaker notes, incremental bullets
+
+```markdown
+::: {.notes}
+Only you see this: press S during the talk.
+:::
+
+::: {.incremental}
+- appears first
+- appears on the next click
+:::
+```
+
+::: {.notes}
+This is a speaker note. You are reading it in speaker view.
+:::
+
+::: {.incremental}
+- appears first
+- appears on the next click
+:::
+
+## 9 · Images and tables written by hand
+
+```markdown
+![Caption text](figures/plot.png){width="60%"}
+
+| Model | MAE  |
+|-------|------|
+| kNN   | 2.61 |
+| LR    | 1.24 |
+```
+
+| Model | MAE  |
+|-------|------|
+| kNN   | 2.61 |
+| LR    | 1.24 |
+
+## 10 · Render and present
+
+```bash
+python run_notebooks.py               # 1. refresh notebook outputs
+quarto render presentation.qmd        # 2. build presentation.html
+quarto preview presentation.qmd       #    or: live preview while editing
+```
+
+While presenting:
+
+- **F** full screen · **S** speaker notes · **O** slide overview · **Esc** exit
+- **E** then print (Ctrl+P) → *Save as PDF* for a PDF copy
+
+Docs: <https://quarto.org/docs/presentations/revealjs/>
