@@ -7,12 +7,12 @@
 title: "Predicting y from x1, x2, and x3"
 subtitle: "DATA 322 · Team project presentation"
 author:
-  - Team Member 1
-  - Team Member 2
-  - Team Member 3
-  - Team Member 4
+  - Diego Garcia
+  - Travis Holter
+  - Devon Walker
+  - Jonathan Juarez
 date: today
-repo-url: "https://github.com/YOUR-TEAM/YOUR-REPO"   # <- replace with your team's repo
+repo-url: "https://github.com/jdj58-sudo/Data_311_Project_3.git"   # <- replace with your team's repo
 format:
   revealjs:
     slide-level: 2
@@ -30,13 +30,13 @@ format:
 
 ## Problem statement
 
-**Goal:** predict the response **y** from three predictors:
+**Goal:** predict the response **y(total above-ground dry tree biomass)** from three predictors:
 
-- **x1** (numeric): [what it measures, units]{.todo}
-- **x2** (numeric): [what it measures, units]{.todo}
-- **x3** (categorical: A, B, C): [what the categories mean]{.todo}
+- **x1** (numeric): Diameter at Breast Height (DBH), measured in inches. Represents tree stem diameter at 4.5 feet (1.37 meters) above ground, outside bark.
+- **x2** (numeric): Total Tree Height, measured in feet. Represents the vertical distance from ground level to the top of the tree crown.
+- **x3** (categorical: A, B, C): Tree species classification. Represents different tree species, capturing differences in wood density and species-specific growth characteristics. The exact mapping of A, B, and C to species has not been provided.
 
-[One sentence on why predicting y matters and who would use the predictions.]{.todo}
+**Why it matters:** Accurately predicting total above-ground dry tree biomass allows forest managers, researchers, and regional energy planners to estimate available forest biomass, evaluate potential wood-waste feedstock for localized microgrids, and improve wildfire fuel-management decisions.
 
 ::: {.notes}
 State the problem as "predict y from x1, x2 and x3". Keep it to one idea.
