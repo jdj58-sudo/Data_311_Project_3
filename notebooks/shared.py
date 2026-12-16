@@ -10,19 +10,19 @@ import numpy as np
 import pandas as pd
 from IPython.display import Markdown
 from sklearn.base import clone
-from sklearn.model_selection import LeaveOneOut, cross_val_predict
+from sklearn.model_selection import KFold, cross_val_predict
 
 # ---------------------------------------------------------------- paths
 ROOT = Path(__file__).resolve().parent.parent
-DATA_FILE = ROOT / "data" / "sample_data.csv"
+DATA_FILE = ROOT / "data" / "biomass_model_dataset.csv"
 SPLIT_FILE = ROOT / "data" / "split.csv"
 MODELS = ROOT / "models"
 MODELS.mkdir(exist_ok=True)
 
 # ------------------------------------------------------ variable roles
-RESPONSE = "y"
-NUMERIC = ["x1", "x2"]
-CATEGORICAL = ["x3"]
+RESPONSE = "TT_DW_CRM"
+NUMERIC = ["DO_BH", "HT_TOT"]
+CATEGORICAL = ["SPCD"]
 PREDICTORS = NUMERIC + CATEGORICAL
 
 # ------------------------------------------------------------- team
@@ -35,12 +35,13 @@ MEMBERS = {
 }
 
 # ------------------------------------------------------------ metric
-METRIC_NAME = "MAE"
+METRIC_NAME = "wMAPE"
 
 
-def mae(y_true, y_pred):
-    """Mean absolute error: the team's performance metric."""
-    return float(np.mean(np.abs(np.asarray(y_true) - np.asarray(y_pred))))
+def wmape(y_true, y_pred):
+    y_true = np.asarray(y_true)
+    y_pred = np.asarray(y_pred)
+    return 100 * np.abs(y_true - y_pred).sum() / np.abs(y_true).sum()
 
 
 # -------------------------------------------------------------- data
@@ -62,13 +63,18 @@ def load_split():
 
 
 # ------------------------------------------------- model-fitting helpers
-def loocv_mae(pipeline, train):
-    """Leave-one-out CV MAE on the training set (used *within* a notebook
-    to tune a member's model without touching the selection set)."""
-    pred = cross_val_predict(clone(pipeline), train[PREDICTORS], train[RESPONSE],
-                             cv=LeaveOneOut())
-    return mae(train[RESPONSE], pred)
+CV_LABEL = "5-fold CV"
+SCORE_COLUMN = f"{CV_LABEL} {METRIC_NAME} (%)"
 
+def cv_wmape(pipeline, train):
+    cv = KFold(n_splits=5, shuffle=True, random_state=322)
+    pred = cross_val_predict(
+        clone(pipeline),
+        train[PREDICTORS],
+        train[RESPONSE],
+        cv=cv
+    )
+    return wmape(train[RESPONSE], pred)
 
 # ----------------------------------------------------- slide formatting
 def md_table(df, floatfmt=".2f", index=False):
@@ -79,8 +85,8 @@ def md_table(df, floatfmt=".2f", index=False):
 
 def candidate_table(results, top=5):
     """Format a member's candidate-model results (columns: Candidate,
-    LOOCV MAE) as a slide-ready table with the winner in bold."""
-    res = results.sort_values(f"LOOCV {METRIC_NAME}").head(top).reset_index(drop=True)
-    res[f"LOOCV {METRIC_NAME}"] = res[f"LOOCV {METRIC_NAME}"].map("{:.2f}".format)
+    LOOCV wMAPE) as a slide-ready table with the winner in bold."""
+    res = results.sort_values(SCORE_COLUMN).head(top).reset_index(drop=True)
+    res[SCORE_COLUMN] = res[SCORE_COLUMN].map("{:.2f}".format)
     res.loc[0] = [f"**{v}**" for v in res.loc[0]]
     return Markdown(res.to_markdown(index=False))
