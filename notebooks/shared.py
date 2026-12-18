@@ -90,3 +90,11 @@ def candidate_table(results, top=5):
     res[SCORE_COLUMN] = res[SCORE_COLUMN].map("{:.2f}".format)
     res.loc[0] = [f"**{v}**" for v in res.loc[0]]
     return Markdown(res.to_markdown(index=False))
+
+def add_cone_volume(x):
+    x = np.asarray(x, dtype=float)
+    d = x[:, 0]  # DO_BH
+    h = x[:, 1]  # HT_TOT
+    cone = ((np.pi * (d / 2) ** 2) * h) / 3
+    return np.column_stack([x, cone])
+

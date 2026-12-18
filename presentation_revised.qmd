@@ -1,0 +1,207 @@
+---
+# Notebook outputs are embedded below from labelled cells; this file contains
+# the presentation narrative and the links to those outputs.
+title: "Predicting Tree Biomass from Field Measurements"
+subtitle: "DATA 311 · Team project presentation"
+author:
+  - Diego Garcia
+  - Travis Holter
+  - Devon Walker
+  - Jonathan Juarez
+date: today
+repo-url: "https://github.com/jdj58-sudo/Data_311_Project_3"
+format:
+  revealjs:
+    slide-level: 2
+    theme: [simple, custom.scss]
+    slide-number: true
+    width: 1280
+    height: 720
+    embed-resources: true
+    html-math-method: katex
+---
+
+## Problem statement
+
+**Goal:** predict an individual tree's total above-ground dry biomass (`TT_DW_CRM`) from field measurements:
+
+- **`DO_BH`**: diameter at breast height (DBH), in inches.
+- **`HT_TOT`**: total tree height, in feet.
+- **`SPCD`**: categorical species code. Although stored numerically, it identifies species and is treated as a category in models that use it.
+
+## Performance metrics
+
+We report three complementary error measures:
+
+<!-- $$
+\text{MAE} = \frac{1}{n}\sum_{i=1}^{n} |y_i - \hat{y}_i|
+$$
+
+$$
+\text{MAPE} = \frac{100}{n_{\ne 0}}\sum_{i:y_i \ne 0}
+\left|\frac{y_i - \hat{y}_i}{y_i}\right|
+$$
+
+$$
+\text{wMAPE} = 100\times\frac{\sum_{i=1}^{n}|y_i - \hat{y}_i|}
+{\sum_{i=1}^{n}|y_i|}
+$$ -->
+
+- **MAE** is the average absolute error in the response's original units.
+- **MAPE** expresses errors relative to each observed value. It excludes zero actual values and can become very large for trees with small biomass.
+- **wMAPE** expresses total absolute error relative to total observed biomass. Large-biomass trees contribute more, which is useful when the goal concerns aggregate biomass. It is an error percentage, not an accuracy percentage.
+
+## Dataset
+
+The analysis uses **137,079 tree records**. The response is `TT_DW_CRM`; predictors are `DO_BH`, `HT_TOT`, and categorical species code `SPCD`.
+
+{{< embed notebooks/01_data_and_split.ipynb#data-plot >}}
+
+Full data summaries and diagnostics are in
+[notebooks/01_data_and_split.ipynb]({{< meta repo-url >}}/blob/main/notebooks/01_data_and_split.ipynb).
+
+## Splitting the data
+
+| Set | Rows | Share | Purpose |
+|---|---:|---:|---|
+| Training | 95,955 | 70% | Fit candidates and tune within each member notebook |
+| Selection | 20,562 | 15% | Compare the four saved final models and interval methods |
+| Assessment | 20,562 | 15% | Final evaluation, run once after choices are fixed |
+
+The split is a fixed random 70/15/15 split, saved once and shared by the team. It was not stratified by species. Members 1–3 used shuffled 5-fold cross-validation on the full training set. Member 4 used a reproducible 5,000-row training sample for CV tuning, then refit the selected model on all 95,955 training rows.
+
+## Team Member 1: linear regression
+
+:::: {.columns}
+::: {.column width="52%"}
+I started with DBH and added total height and species, then tested a DBH-by-height interaction. The interaction model had the lowest 5-fold CV wMAPE among my candidates. This was my best candidate, not the team's overall winner.
+
+Notebook: [02_member1_linear.ipynb]({{< meta repo-url >}}/blob/main/notebooks/02_member1_linear.ipynb)
+:::
+::: {.column width="48%"}
+{{< embed notebooks/02_member1_linear.ipynb#candidates >}}
+
+{{< embed notebooks/02_member1_linear.ipynb#final-choice >}}
+:::
+::::
+
+## Team Member 2: linear regression
+
+:::: {.columns}
+::: {.column width="52%"}
+I tested cone volume as an additional predictor because a tree’s trunk can be approximated as a cone. The estimate combines trunk diameter and height into one measure that may better reflect tree size than either measurement alone.
+
+Notebook: [03_member2_linear.ipynb]({{< meta repo-url >}}/blob/main/notebooks/03_member2_linear.ipynb)
+:::
+::: {.column width="48%"}
+{{< embed notebooks/03_member2_linear.ipynb#candidates >}}
+
+{{< embed notebooks/03_member2_linear.ipynb#final-choice >}}
+:::
+::::
+
+## Team Member 3: k-nearest neighbors
+
+:::: {.columns}
+::: {.column width="52%"}
+I used DBH and total height, standardized both measurements, and left species out. I compared neighbor counts from 1 through 9; `k = 7` had the lowest 5-fold CV wMAPE among my candidates.
+
+- Used numeric predictors only: `DO_BH` and `HT_TOT`
+- Standardized both features with `StandardScaler()`
+- Compared KNN with species included by other members
+
+Notebook: [04_member3_knn.ipynb]({{< meta repo-url >}}/blob/main/notebooks/04_member3_knn.ipynb)
+:::
+
+::: {.column width="48%"}
+{{< embed notebooks/04_member3_knn.ipynb#candidates >}}
+
+{{< embed notebooks/04_member3_knn.ipynb#final-choice >}}
+:::
+::::
+
+## Team Member 4: k-nearest neighbors {.smaller}
+
+::::: columns
+::: {.column width="52%"}
+- **Predictors:** The model uses all three predictors: DO_BH, HT_TOT, and SPCD. Diameter and total height provide physical measurements of tree size, while species code accounts for differences in biomass characteristics between tree species. SPCD is one-hot encoded because it represents categorical species identifiers rather than continuous numerical values.
+- **Preprocessing:** DO_BH and HT_TOT are standardized using StandardScaler. This is important because KNN relies on distance calculations, and predictors with larger numerical scales could otherwise disproportionately influence the model. Species code is one-hot encoded separately.
+- **Tuning:** The model evaluates different values of k (number of nearest neighbors) and compares uniform versus distance-based weighting. Uniform weighting gives each neighbor equal influence, while distance weighting gives closer observations greater influence. The final configuration is selected based on the lowest supply-side WMAPE.
+
+Notebook: [05_member4_knn.ipynb]({{< meta repo-url >}}/blob/main/notebooks/05_member4_knn.ipynb)
+:::
+
+::: {.column width="48%"}
+{{< embed notebooks/05_member4_knn.ipynb#candidates >}}
+
+{{< embed notebooks/05_member4_knn.ipynb#final-choice >}}
+:::
+:::::
+
+
+## Model comparison on the selection set
+
+:::: {.columns}
+::: {.column width="60%"}
+::: {.selection-table}
+{{< embed notebooks/06_model_comparison.ipynb#selection-model-comparison >}}
+:::
+:::
+::: {.column width="40%"}
+{{< embed notebooks/06_model_comparison.ipynb#selection-plot >}}
+:::
+::::
+
+All four final models were evaluated on the same **20,562 selection rows**. The team selected the model with the lowest selection MAE. These shared selection-set results are the direct model comparison; the training CV scores use different row counts for Member 4.
+
+## Our best model
+
+::: {.best-model-output}
+{{< embed notebooks/06_model_comparison.ipynb#best-model-details >}}
+:::
+
+The selected model is Member 4's distance-weighted kNN (`k = 3`). Similar training trees contribute to a prediction, with closer neighbors receiving more weight. This approach can represent local, nonlinear patterns in the relationship between tree measurements, species, and biomass.
+
+Full details and diagnostics: [GitHub repository]({{< meta repo-url >}})
+
+## Choosing a prediction-interval method {.smaller}
+
+| Method | How it is built | Why we did / did not choose it |
+|------------------------|------------------------|------------------------|
+| t-based | ŷ ± t · s · √(1 + 1/n) | Not selected because its intervals were excessively wide (5,567.88 biomass units on average). Although coverage was approximately 100%, this level of conservatism substantially reduced the usefulness of individual predictions. |
+| Quantile | ŷ + 5th / 95th percentile of residuals | A reasonable alternative, achieving 91% coverage with a mean width of 257.33. However, its intervals were slightly wider than those produced by Conformal. |
+| Conformal | ŷ ± conformal quantile of \|residuals\| | Selected because it achieved approximately 91% coverage, close to the nominal 90% target, while producing the narrowest mean interval width (252.46). |
+| CQR | Quantile regression + conformal correction | Not included in the reported comparison. We therefore cannot establish whether it would outperform the other methods without evaluating its coverage and interval width. |
+
+**Our choice:** Conformal prediction intervals, because they provide a practical balance between prediction coverage and interval width. On the 20,562 selection observations, the method achieved approximately 91% empirical coverage with an average interval width of 252.46 biomass units, slightly outperforming the Quantile method on width while maintaining comparable coverage.
+
+::: notes
+Supporting work for this slide is in notebooks/07_prediction_intervals.ipynb. Set the method you choose there so that the Key results slide uses it.
+:::
+
+
+## Key results
+
+::: {.box}
+[① Recommended model]{.box-title}
+
+{{< embed notebooks/08_final_results.ipynb#how-to-get-model >}}
+:::
+
+::: {.box}
+[② Performance on the assessment set]{.box-title}
+
+{{< embed notebooks/08_final_results.ipynb#assessment-metrics >}}
+:::
+
+::: {.box}
+[③ Prediction intervals]{.box-title}
+
+{{< embed notebooks/08_final_results.ipynb#pi-how-to >}}
+
+{{< embed notebooks/08_final_results.ipynb#pi-example >}}
+:::
+
+## Discussion
+
+On the shared selection set, the distance-weighted kNN model was the strongest of the four saved models. The assessment metrics provide the final check on this choice; results from one fixed split may not generalize to every forest or species mix. MAPE is especially sensitive to small tree-biomass values, so we interpret it alongside MAE and wMAPE. Member 4's CV tuning used a 5,000-row sample, while the final point model was refit on all training rows. Rare species and trees outside the size and species patterns represented in the data remain important limitations. A next step would be to evaluate on an independent dataset and examine errors by species and tree size.

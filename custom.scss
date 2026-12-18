@@ -39,19 +39,57 @@ $presentation-h2-font-size: 1.45em;
 .reveal .box {
   border-left: 5px solid $highlight;
   background: #f6f8fa;
-  padding: 0.35em 0.7em;
-  margin-bottom: 0.4em;
+  padding: 0.25em 0.55em;
+  margin-bottom: 0.25em;
+  font-size: 0.8em;
+}
+
+.reveal .box table {
   font-size: 0.85em;
 }
-.reveal .box table { font-size: 0.95em; }
-.reveal .box p { margin: 0.15em 0; }
+
+.reveal .box table th,
+.reveal .box table td {
+  padding: 0.16em 0.3em;
+}
+
+.reveal .box p {
+  margin: 0.12em 0;
+}
+
 .reveal .box-title {
   font-weight: 700;
   color: $accent;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  font-size: 0.85em;
+  font-size: 0.82em;
 }
 
 // Placeholder text for students to replace
 .reveal .todo { color: #a04000; font-style: italic; }
+
+.selection-table table {
+  font-size: 0.72em;
+  line-height: 1.05;
+}
+
+.selection-table th,
+.selection-table td {
+  padding: 0.25em 0.4em;
+}
+
+.best-model-output img {
+  max-height: 3.2in;
+  max-width: 100%;
+  width: auto;
+}
+
+.pi-table table {
+  font-size: 0.62em;
+  line-height: 1;
+}
+
+.pi-table th,
+.pi-table td {
+  padding: 0.16em 0.25em;
+}

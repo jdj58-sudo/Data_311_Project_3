@@ -145,7 +145,7 @@ Notebook: [05_member4_knn.ipynb]({{< meta repo-url >}}/blob/main/notebooks/05_me
 
 :::: {.columns}
 ::: {.column width="56%"}
-{{< embed notebooks/06_model_comparison.ipynb#selection-mae >}}
+{{< embed notebooks/06_model_comparison.ipynb#selection-model-comparison >}}
 :::
 ::: {.column width="44%"}
 {{< embed notebooks/06_model_comparison.ipynb#selection-plot >}}
@@ -190,7 +190,7 @@ Set the method you choose there so that the Key results slide uses it.
 ::: {.box}
 [② Performance on the assessment set]{.box-title}
 
-{{< embed notebooks/08_final_results.ipynb#assessment-mae >}}
+{{< embed notebooks/08_final_results.ipynb#assessment-metrics >}}
 :::
 
 ::: {.box}

@@ -31,7 +31,7 @@ for name in ORDER:
     path = NB_DIR / name
     print(f"Running {name} ...", flush=True)
     nb = nbformat.read(path, as_version=4)
-    NotebookClient(nb, timeout=600, kernel_name="python3",
+    NotebookClient(nb, timeout=1000, kernel_name="python3",
                    resources={"metadata": {"path": str(NB_DIR)}}).execute()
     nbformat.write(nb, path)
 print("All notebooks executed.")
